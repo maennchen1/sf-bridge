@@ -468,7 +468,7 @@ zabbix_export:
               value: 'starface'
       macros:
         - macro: '{$SFBRIDGE.URL}'
-          value: 'https://beispiel.de/sf-bridge.php'
+          value: 'https://ihr-server.de/relay/sf-bridge.php'
           description: 'Adresse des Empfangsskripts'
         - macro: '{$SFBRIDGE.ANLAGE}'
           value: 'beispiel-anlage'
@@ -597,7 +597,7 @@ zabbix_export:
         - tag: 'scope'
           value: 'availability'
     - uuid: 'b2b12646ee204ba393dece6ab908ccfe'
-      expression: 'last(/SF-Bridge STARFACE/sfbridge.uptime)<10m or change(/SF-Bridge STARFACE/sfbridge.uptime)<0'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.uptime)<10m or (count(/SF-Bridge STARFACE/sfbridge.uptime,#2)=2 and change(/SF-Bridge STARFACE/sfbridge.uptime)<0)'
       name: 'STARFACE: neu gestartet'
       priority: 'INFO'
       description: ''

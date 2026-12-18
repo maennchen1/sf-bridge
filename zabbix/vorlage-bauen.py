@@ -17,7 +17,7 @@ def uid(name):
 
 
 MAKROS = [
-	('{$SFBRIDGE.URL}', 'https://beispiel.de/sf-bridge.php', 'Adresse des Empfangsskripts'),
+	('{$SFBRIDGE.URL}', 'https://ihr-server.de/relay/sf-bridge.php', 'Adresse des Empfangsskripts'),
 	('{$SFBRIDGE.ANLAGE}', 'beispiel-anlage', 'Kennung der Anlage aus config.php'),
 	('{$SFBRIDGE.TOKEN}', '', 'Lese-Token aus config.php (am Host als Geheimtext setzen)'),
 	('{$SFBRIDGE.NODATA}', '15m', 'Alarm, wenn so lange keine Meldung der Anlage kam'),
@@ -171,7 +171,7 @@ TRIGGERS += [
 		f'max({k("sfbridge.mem.pct")},15m)<{{$SFBRIDGE.MEM.MIN}}', 'WARNING'),
 	ausloeser('STARFACE: CPU über {$SFBRIDGE.CPU.MAX} %',
 		f'min({k("sfbridge.cpu.pct")},15m)>{{$SFBRIDGE.CPU.MAX}}', 'WARNING'),
-	ausloeser('STARFACE: neu gestartet', f'last({k("sfbridge.uptime")})<10m or change({k("sfbridge.uptime")})<0', 'INFO'),
+	ausloeser('STARFACE: neu gestartet', f'last({k("sfbridge.uptime")})<10m or (count({k("sfbridge.uptime")},#2)=2 and change({k("sfbridge.uptime")})<0)', 'INFO'),
 	ausloeser('STARFACE: neue Version {ITEM.LASTVALUE1}',
 		f'count({k("sfbridge.version")},#2)=2 and last({k("sfbridge.version")},#1)<>last({k("sfbridge.version")},#2)', 'INFO',
 		'Die Anlage meldet eine andere Version als zuvor.', manuell=True),
