@@ -32,8 +32,8 @@ anderen Namen in der Legende.
 |---|---|---|
 | STARFACE | 11.0 (ältere nicht geprüft) | 11.0.0.15 (VM Edition) |
 | PHP (Empfangsskript) | 8.1 | 8.1 (Syntax), 8.5 (Tests) |
-| Webserver | jeder mit PHP und HTTPS, z. B. Apache, nginx | eingebauter PHP-Server (`php -S`) |
-| Zabbix (Server und Oberfläche) | 7.0 | 7.4 (Importprüfung) |
+| Webserver | jeder mit PHP und HTTPS, z. B. Apache, nginx | eingebauter PHP-Server (`php -S`), ohne HTTPS im Büronetz |
+| Zabbix (Server und Oberfläche) | 7.0 | 7.4 |
 
 Außerdem nötig:
 
@@ -58,21 +58,39 @@ Außerdem nötig:
 
 ### 1. Empfangsskript
 
-1. `relay/sf-bridge.php` auf einen Webserver mit HTTPS legen.
-2. `relay/config.example.php` als `config.php` daneben kopieren und ausfüllen:
+1. Den Ordner `relay/` auf einen Webserver mit HTTPS legen, z. B. so, dass das Skript unter
+   `https://ihr-server.de/relay/sf-bridge.php` erreichbar ist. Diese Adresse brauchen Sie später im Modul
+   und in Zabbix.
+2. `relay/config.example.php` als `relay/config.php` kopieren und ausfüllen:
    - `lese_token`: ein Zufallswert für Zabbix, z. B. aus `openssl rand -hex 32`.
    - `anlagen`: je Anlage eine Kennung (z. B. `kunde-meier`) und ein eigener Zufallswert als Schlüssel.
-   - `datenordner`: am besten außerhalb des Webroots. Liegt er darin, legt das Skript eine `.htaccess`
-     mit `Require all denied` an. Unter nginx den Ordner selbst sperren.
+   - `datenordner`: wohin das Skript die Meldungen schreibt (siehe „Wo die Daten liegen“). Vorgabe ist
+     `relay/daten/`. Besser ist ein Ordner außerhalb des Webroots.
 3. Prüfen, ob es antwortet. Ohne gültigen Token kommt `401`:
 
    ```
-   curl -i https://ihr-server.de/sf-bridge.php
+   curl -i https://ihr-server.de/relay/sf-bridge.php
    ```
 
 Das Skript nimmt nur bekannte Felder mit dem richtigen Typ an, höchstens 2 KB je Meldung und eine
 Meldung je Anlage im Mindestabstand (Vorgabe 60 Sekunden). Unbekannte Felder werden verworfen und in der
 Antwort genannt.
+
+#### Wo die Daten liegen
+
+Das Skript nutzt keine Datenbank. Je Anlage schreibt es eine Datei `<datenordner>/<kennung>.json`, also mit
+der Vorgabe z. B. `relay/daten/kunde-meier.json`. Jede neue Meldung ersetzt die Datei; es gibt keinen
+Verlauf, den führt Zabbix. Inhalt:
+
+```json
+{"format":1,"anlage":"kunde-meier","modul_format":1,"version":"11.0.0.15","empfangen":1797590400,
+ "werte":{"lizenz_gueltig":true,"uptime_s":86400,"disk_pct":41, "…": "…"}}
+```
+
+Gespeichert werden nur die Felder aus der Tabelle unten, keine IP-Adresse und kein Schlüssel. Der Ordner
+wird mit den Rechten 0700 angelegt. Liegt er im Webroot, legt das Skript eine `.htaccess` mit
+`Require all denied` hinein. Das wirkt nur unter Apache; unter nginx den Ordner selbst sperren oder ihn
+außerhalb des Webroots anlegen.
 
 ### 2. Modul auf der Anlage
 
@@ -80,13 +98,18 @@ Antwort genannt.
    installieren“ › `modul/SF-Bridge.sfm`.
 2. Module › Modul-Konfiguration › neue Instanz von **SF-Bridge** anlegen:
    - **Schluessel**: der Schlüssel dieser Anlage aus `config.php`
-   - **URL**: z. B. `https://ihr-server.de/sf-bridge.php`
+   - **URL**: z. B. `https://ihr-server.de/relay/sf-bridge.php`
    - **Zeitplan**: Vorgabe alle 5 Minuten
 3. Instanz aktivieren. Die erste Meldung kommt beim nächsten Lauf des Zeitplans. Das Protokoll der Instanz
    zeigt „SF-Bridge gemeldet, HTTP-Status: 200“.
 
 Getestet mit STARFACE 11.0. Das Modul läuft mit den Rechten des Moduldienstes und liest nur Werte, die
 die Anlage selbst bereitstellt.
+
+Wer das Modul im Moduldesigner ändert, behält am besten die Modulkennung. Zu ihr gehört der Wert
+`noLicenseId` im Moduldeskriptor. Bei einer selbst erfundenen Kennung meldet die Anlage beim Aktivieren
+„Unzureichende Modullizenz“. Eine neue Kennung mit gültigem Wert entsteht, wenn man das Modul in der
+Modul-Library der Anlage klont.
 
 ### 3. Zabbix
 
@@ -96,7 +119,7 @@ die Anlage selbst bereitstellt.
 
    | Makro | Wert |
    |---|---|
-   | `{$SFBRIDGE.URL}` | Adresse des Empfangsskripts |
+   | `{$SFBRIDGE.URL}` | Adresse des Empfangsskripts, z. B. `https://ihr-server.de/relay/sf-bridge.php` |
    | `{$SFBRIDGE.ANLAGE}` | Kennung der Anlage aus `config.php` |
    | `{$SFBRIDGE.TOKEN}` | `lese_token` aus `config.php`, als Geheimtext |
 
@@ -139,6 +162,10 @@ Die Zahl der Benutzer meldet das Modul nicht. Dafür bräuchte es Zugangsdaten z
 - Die Moduldatei enthält keinen Schlüssel. Er wird erst in der Instanz auf der Anlage eingetragen.
 
 ## Tests
+
+Der Kettentest lief am 18.12.2026 im Büronetz: Anlage (STARFACE 11.0.0.15) → Empfangsskript → Zabbix 7.4
+mit dieser Vorlage. Alle 18 Felder kamen an, Zabbix leitete alle 22 abgeleiteten Werte ab.
+
 
 ```
 sh test/relay-test.sh
