@@ -150,6 +150,6 @@ Startet `php -S` auf 127.0.0.1, schickt gültige und ungültige Meldungen und pr
 
 MIT, siehe [LICENSE](LICENSE).
 
-SF-Bridge ist ein Projekt der maennchen1.de, STARFACE Certified Partner. Es ist **kein Produkt der STARFACE
+SF-Bridge ist ein Projekt der [maennchen1.de](https://maennchen1.de), STARFACE Certified Partner. Es ist **kein Produkt der STARFACE
 GmbH**, und STARFACE leistet dafür keinen Support. STARFACE ist eine eingetragene Marke der STARFACE GmbH.
 Zabbix ist eine Marke der Zabbix LLC.
