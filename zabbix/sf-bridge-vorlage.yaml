@@ -1,0 +1,689 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: '5918b56d2bea4f5abdaa464aaadacc9d'
+      name: 'Templates/Telephony'
+  templates:
+    - uuid: 'a015989dafcb4a5f8a889890f3440365'
+      template: 'SF-Bridge STARFACE'
+      name: 'SF-Bridge STARFACE'
+      description: 'SF-Bridge: Werte einer STARFACE-Anlage über das Empfangsskript. Je Anlage ein Host mit dieser Vorlage; am Host {$SFBRIDGE.URL}, {$SFBRIDGE.ANLAGE} und {$SFBRIDGE.TOKEN} setzen. Lizenz MIT. https://github.com/maennchen1/sf-bridge'
+      vendor:
+        name: 'maennchen1'
+        version: '7.0-1'
+      groups:
+        - name: 'Templates/Telephony'
+      items:
+        - uuid: '926f22ef135247f988658887d1f91ade'
+          name: 'Rohdaten vom Empfangsskript'
+          type: 'HTTP_AGENT'
+          key: 'sfbridge.raw'
+          delay: '5m'
+          history: '0'
+          value_type: 'TEXT'
+          trends: '0'
+          timeout: '10s'
+          url: '{$SFBRIDGE.URL}'
+          query_fields:
+            - name: 'anlage'
+              value: '{$SFBRIDGE.ANLAGE}'
+          headers:
+            - name: 'Authorization'
+              value: 'Bearer {$SFBRIDGE.TOKEN}'
+          description: 'Letzte Meldung der Anlage als JSON. Alle anderen Werte werden daraus abgeleitet.'
+          tags:
+            - tag: 'component'
+              value: 'raw'
+        - uuid: 'c6f26ec1279742feb4d67e78d84721eb'
+          name: 'Alter der letzten Meldung'
+          type: 'DEPENDENT'
+          key: 'sfbridge.alter'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.alter_s'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: 's'
+        - uuid: 'cdbefe1b24984cd5af953adb3b06af66'
+          name: 'STARFACE-Version'
+          type: 'DEPENDENT'
+          key: 'sfbridge.version'
+          delay: '0'
+          history: '31d'
+          value_type: 'CHAR'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.version'
+              error_handler: 'DISCARD_VALUE'
+            - type: 'DISCARD_UNCHANGED_HEARTBEAT'
+              parameters:
+                - '1d'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          trends: '0'
+        - uuid: '9e711a8ce06b4b27a0e14b9c2d0e941f'
+          name: 'Lizenz gültig'
+          type: 'DEPENDENT'
+          key: 'sfbridge.lizenz'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.lizenz_gueltig'
+              error_handler: 'DISCARD_VALUE'
+            - type: 'BOOL_TO_DECIMAL'
+              parameters:
+                - ''
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          valuemap:
+            name: 'SF-Bridge Lizenz'
+        - uuid: '20737e65e42e43aa9cf4148fa259e654'
+          name: 'Laufzeit'
+          type: 'DEPENDENT'
+          key: 'sfbridge.uptime'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.uptime_s'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: 'uptime'
+        - uuid: '256d64721d7544d5aa60e1c8ed7cc48c'
+          name: 'Platte belegt'
+          type: 'DEPENDENT'
+          key: 'sfbridge.disk.pct'
+          delay: '0'
+          history: '31d'
+          value_type: 'FLOAT'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.disk_pct'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: '%'
+        - uuid: '42266e4eb4714e7ebbcd917bab41a195'
+          name: 'Platte frei'
+          type: 'DEPENDENT'
+          key: 'sfbridge.disk.free'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.disk_free_mb'
+              error_handler: 'DISCARD_VALUE'
+            - type: 'MULTIPLIER'
+              parameters:
+                - '1048576'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: 'B'
+        - uuid: 'b3f5fe44dd664fcb8fa348594e59260b'
+          name: 'Arbeitsspeicher frei'
+          type: 'DEPENDENT'
+          key: 'sfbridge.mem.avail'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.mem_avail_mb'
+              error_handler: 'DISCARD_VALUE'
+            - type: 'MULTIPLIER'
+              parameters:
+                - '1048576'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: 'B'
+        - uuid: 'd5a5ea92326f4a71aa2329685a9d0d74'
+          name: 'Arbeitsspeicher gesamt'
+          type: 'DEPENDENT'
+          key: 'sfbridge.mem.total'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.mem_total_mb'
+              error_handler: 'DISCARD_VALUE'
+            - type: 'MULTIPLIER'
+              parameters:
+                - '1048576'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: 'B'
+        - uuid: 'e1b8d10c6e6545fbbca07684a6380c34'
+          name: 'Arbeitsspeicher frei in %'
+          type: 'DEPENDENT'
+          key: 'sfbridge.mem.pct'
+          delay: '0'
+          history: '31d'
+          value_type: 'FLOAT'
+          description: ''
+          preprocessing:
+            - type: 'JAVASCRIPT'
+              parameters:
+                - |-
+                  var w = JSON.parse(value).werte;
+                  if (!w || !(w.mem_total_mb > 0) || typeof w.mem_avail_mb !== "number") { throw "keine Angabe"; }
+                  return Math.round(1000 * w.mem_avail_mb / w.mem_total_mb) / 10;
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: '%'
+        - uuid: 'c88899852bf9437bb0dd8e2b484b93e7'
+          name: 'Last (1 Minute)'
+          type: 'DEPENDENT'
+          key: 'sfbridge.load1'
+          delay: '0'
+          history: '31d'
+          value_type: 'FLOAT'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.load1'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+        - uuid: 'cb43308dbaf34d3182c1e2781869fc6e'
+          name: 'CPU-Kerne'
+          type: 'DEPENDENT'
+          key: 'sfbridge.cpu.kerne'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.cpu_kerne'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+        - uuid: 'ccec1cced3fb478fb79e33811a32e6ef'
+          name: 'CPU-Auslastung'
+          type: 'DEPENDENT'
+          key: 'sfbridge.cpu.pct'
+          delay: '0'
+          history: '31d'
+          value_type: 'FLOAT'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.cpu_pct'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: '%'
+        - uuid: '09bc06aac00146129ce756bef36b4805'
+          name: 'Backup-Protokoll zuletzt geschrieben'
+          type: 'DEPENDENT'
+          key: 'sfbridge.backup.zeit'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: 'Zeitpunkt, zu dem das Backup-Protokoll zuletzt geschrieben wurde. Zeigt einen Lauf, nicht dessen Erfolg.'
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.backup_log_zeit'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: 'unixtime'
+        - uuid: '51c4a492d7ec49ed9da55f3c05a29bb5'
+          name: 'Zertifikat Weboberfläche (Port 50081) gültig bis'
+          type: 'DEPENDENT'
+          key: 'sfbridge.zert.web'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.zert_web_ende'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: 'unixtime'
+        - uuid: '9e9173fda41b423ca2102e5a3aa58b0f'
+          name: 'Zertifikat SIP-TLS (Port 5061) gültig bis'
+          type: 'DEPENDENT'
+          key: 'sfbridge.zert.sip'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.zert_sip_ende'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: 'unixtime'
+        - uuid: 'aaa675b6b1c74b39890e8d8bd3a139e3'
+          name: 'Leitungen eingerichtet'
+          type: 'DEPENDENT'
+          key: 'sfbridge.leitungen.gesamt'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.leitungen_gesamt'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+        - uuid: '34bf709229df4093af79f8a482667334'
+          name: 'Leitungen angemeldet'
+          type: 'DEPENDENT'
+          key: 'sfbridge.leitungen.reg'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.leitungen_registriert'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+        - uuid: '463d5670ed524be986e4e965a3886cad'
+          name: 'Telefone online'
+          type: 'DEPENDENT'
+          key: 'sfbridge.telefone.online'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.telefone_online'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+        - uuid: '08fcc920998b4272821969caa6a56b92'
+          name: 'Telefone offline'
+          type: 'DEPENDENT'
+          key: 'sfbridge.telefone.offline'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.telefone_offline'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+        - uuid: '90eb20b12be24435b6a9efbbb751d783'
+          name: 'Telefone offline in %'
+          type: 'DEPENDENT'
+          key: 'sfbridge.telefone.offline.pct'
+          delay: '0'
+          history: '31d'
+          value_type: 'FLOAT'
+          description: ''
+          preprocessing:
+            - type: 'JAVASCRIPT'
+              parameters:
+                - |-
+                  var w = JSON.parse(value).werte;
+                  if (!w) { throw "keine Angabe"; }
+                  var s = (w.telefone_online || 0) + (w.telefone_offline || 0);
+                  return s > 0 ? Math.round(1000 * w.telefone_offline / s) / 10 : 0;
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+          units: '%'
+        - uuid: '485a94703b6c4c56b3c3cc96b7269be9'
+          name: 'Gespräche aktiv'
+          type: 'DEPENDENT'
+          key: 'sfbridge.gespraeche'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.gespraeche_aktiv'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+        - uuid: '1137199a07c744cda4a94e0e45672e3a'
+          name: 'Kanäle aktiv'
+          type: 'DEPENDENT'
+          key: 'sfbridge.kanaele'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: ''
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.kanaele_aktiv'
+              error_handler: 'DISCARD_VALUE'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+      macros:
+        - macro: '{$SFBRIDGE.URL}'
+          value: 'https://beispiel.de/sf-bridge.php'
+          description: 'Adresse des Empfangsskripts'
+        - macro: '{$SFBRIDGE.ANLAGE}'
+          value: 'beispiel-anlage'
+          description: 'Kennung der Anlage aus config.php'
+        - macro: '{$SFBRIDGE.TOKEN}'
+          value: ''
+          description: 'Lese-Token aus config.php (am Host als Geheimtext setzen)'
+          type: 'SECRET_TEXT'
+        - macro: '{$SFBRIDGE.NODATA}'
+          value: '15m'
+          description: 'Alarm, wenn so lange keine Meldung der Anlage kam'
+        - macro: '{$SFBRIDGE.DISK.WARN}'
+          value: '85'
+          description: 'Platte belegt in %, Warnung'
+        - macro: '{$SFBRIDGE.DISK.CRIT}'
+          value: '95'
+          description: 'Platte belegt in %, hoch'
+        - macro: '{$SFBRIDGE.BACKUP.MAX}'
+          value: '26h'
+          description: 'Höchstalter des Backup-Protokolls'
+        - macro: '{$SFBRIDGE.CERT.MIN}'
+          value: '30d'
+          description: 'Mindestrestlaufzeit des SIP-Zertifikats'
+        - macro: '{$SFBRIDGE.PHONES.OFFLINE.MAX}'
+          value: '20'
+          description: 'Telefone offline in %, Warnung nach 30 Minuten'
+        - macro: '{$SFBRIDGE.MEM.MIN}'
+          value: '10'
+          description: 'Arbeitsspeicher frei in %, Warnung nach 15 Minuten'
+        - macro: '{$SFBRIDGE.CPU.MAX}'
+          value: '90'
+          description: 'CPU-Last in %, Warnung nach 15 Minuten'
+        - macro: '{$SFBRIDGE.LINES.WINDOW}'
+          value: '24h'
+          description: 'Zeitraum für den Höchststand angemeldeter Leitungen'
+      valuemaps:
+        - uuid: '18a5aaee15e44455b3bb93b261dc806a'
+          name: 'SF-Bridge Lizenz'
+          mappings:
+            - value: '0'
+              newvalue: 'ungültig'
+            - value: '1'
+              newvalue: 'gültig'
+  triggers:
+    - uuid: '78ec49560fdc414dbcfcdfd6b4a4c81c'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.alter)>{$SFBRIDGE.NODATA} or nodata(/SF-Bridge STARFACE/sfbridge.alter,{$SFBRIDGE.NODATA})=1'
+      name: 'STARFACE: keine Meldung seit {$SFBRIDGE.NODATA}'
+      priority: 'HIGH'
+      description: 'Die Anlage meldet nicht mehr, oder Zabbix erreicht das Empfangsskript nicht. Alle anderen Werte sind dann veraltet.'
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: '6ec17ca721224bbdb9aade71c3deb55b'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.disk.pct)>{$SFBRIDGE.DISK.CRIT}'
+      name: 'STARFACE: Platte über {$SFBRIDGE.DISK.CRIT} % belegt'
+      priority: 'HIGH'
+      description: ''
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: '0e5b4877b1874251872d64c39553c8d3'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.disk.pct)>{$SFBRIDGE.DISK.WARN}'
+      name: 'STARFACE: Platte über {$SFBRIDGE.DISK.WARN} % belegt'
+      priority: 'WARNING'
+      description: ''
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+      dependencies:
+        - name: 'STARFACE: Platte über {$SFBRIDGE.DISK.CRIT} % belegt'
+          expression: 'last(/SF-Bridge STARFACE/sfbridge.disk.pct)>{$SFBRIDGE.DISK.CRIT}'
+    - uuid: '07f79c7c3c0843eaa870c7fa16d18cc5'
+      expression: 'max(/SF-Bridge STARFACE/sfbridge.leitungen.reg,15m)<max(/SF-Bridge STARFACE/sfbridge.leitungen.reg,{$SFBRIDGE.LINES.WINDOW})'
+      name: 'STARFACE: Leitung abgemeldet'
+      priority: 'HIGH'
+      description: 'Seit 15 Minuten sind weniger Leitungen angemeldet als zuvor höchstens. Verglichen wird mit dem Höchststand, nicht mit der Zahl eingerichteter Leitungen, weil z. B. STARFACE Connect fast nie angemeldet ist.'
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: '0627b040cdac4c3f844bdba157066843'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.lizenz)=0'
+      name: 'STARFACE: Lizenz ungültig'
+      priority: 'HIGH'
+      description: ''
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: 'f8181b90dab8490eb07a98793aa6ba37'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.backup.zeit)>0 and now()-last(/SF-Bridge STARFACE/sfbridge.backup.zeit)>{$SFBRIDGE.BACKUP.MAX}'
+      name: 'STARFACE: Backup-Protokoll älter als {$SFBRIDGE.BACKUP.MAX}'
+      priority: 'WARNING'
+      description: 'Gemessen wird nur, wann das Backup-Protokoll zuletzt geschrieben wurde, nicht ob die Sicherung gelang.'
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: '7a77a45cac33417ba4f04bf0a6948a15'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.zert.sip)>0 and last(/SF-Bridge STARFACE/sfbridge.zert.sip)-now()<{$SFBRIDGE.CERT.MIN}'
+      name: 'STARFACE: SIP-Zertifikat läuft in weniger als {$SFBRIDGE.CERT.MIN} ab'
+      priority: 'WARNING'
+      description: ''
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: '0f9da9fd3c504ec9ba1a53b7d2f4f040'
+      expression: 'min(/SF-Bridge STARFACE/sfbridge.telefone.offline.pct,30m)>{$SFBRIDGE.PHONES.OFFLINE.MAX}'
+      name: 'STARFACE: mehr als {$SFBRIDGE.PHONES.OFFLINE.MAX} % der Telefone offline'
+      priority: 'WARNING'
+      description: ''
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: 'cf9757fb1f55443ba737ef7349972a5c'
+      expression: 'max(/SF-Bridge STARFACE/sfbridge.mem.pct,15m)<{$SFBRIDGE.MEM.MIN}'
+      name: 'STARFACE: Arbeitsspeicher unter {$SFBRIDGE.MEM.MIN} % frei'
+      priority: 'WARNING'
+      description: ''
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: 'a1da4d7e19824a0492ea4a55da5b15fc'
+      expression: 'min(/SF-Bridge STARFACE/sfbridge.cpu.pct,15m)>{$SFBRIDGE.CPU.MAX}'
+      name: 'STARFACE: CPU über {$SFBRIDGE.CPU.MAX} %'
+      priority: 'WARNING'
+      description: ''
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: 'b2b12646ee204ba393dece6ab908ccfe'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.uptime)<10m or change(/SF-Bridge STARFACE/sfbridge.uptime)<0'
+      name: 'STARFACE: neu gestartet'
+      priority: 'INFO'
+      description: ''
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: 'b61e62b3adc04210b9927897d85d518e'
+      expression: 'count(/SF-Bridge STARFACE/sfbridge.version,#2)=2 and last(/SF-Bridge STARFACE/sfbridge.version,#1)<>last(/SF-Bridge STARFACE/sfbridge.version,#2)'
+      name: 'STARFACE: neue Version {ITEM.LASTVALUE1}'
+      priority: 'INFO'
+      description: 'Die Anlage meldet eine andere Version als zuvor.'
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+      manual_close: 'YES'
+  graphs:
+    - uuid: 'a547aef6898e4c35a9b53b859935186a'
+      name: 'STARFACE: CPU und Last'
+      graph_items:
+        - sortorder: '0'
+          color: '1A7C11'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.cpu.pct'
+        - sortorder: '1'
+          color: 'F63100'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.load1'
+    - uuid: '6a83151a5f2d49f9932ac7d4ad2c8433'
+      name: 'STARFACE: Arbeitsspeicher'
+      graph_items:
+        - sortorder: '0'
+          color: '1A7C11'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.mem.avail'
+        - sortorder: '1'
+          color: 'F63100'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.mem.total'
+    - uuid: '1217a87372924e4989ed1dc919f18538'
+      name: 'STARFACE: Platte'
+      graph_items:
+        - sortorder: '0'
+          color: '1A7C11'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.disk.pct'
+    - uuid: 'd531845e54384f128a665e11606f9e6a'
+      name: 'STARFACE: Leitungen'
+      graph_items:
+        - sortorder: '0'
+          color: '1A7C11'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.leitungen.reg'
+        - sortorder: '1'
+          color: 'F63100'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.leitungen.gesamt'
+    - uuid: '4cfe01a2e41a4264978e37a6d38ac1f3'
+      name: 'STARFACE: Telefone'
+      graph_items:
+        - sortorder: '0'
+          color: '1A7C11'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.telefone.online'
+        - sortorder: '1'
+          color: 'F63100'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.telefone.offline'
+    - uuid: 'eecd052c8daa4d31a2260de014fe1736'
+      name: 'STARFACE: Gespräche und Kanäle'
+      graph_items:
+        - sortorder: '0'
+          color: '1A7C11'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.gespraeche'
+        - sortorder: '1'
+          color: 'F63100'
+          item:
+            host: 'SF-Bridge STARFACE'
+            key: 'sfbridge.kanaele'

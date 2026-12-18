@@ -1,0 +1,4 @@
+daten/
+config.php
+.DS_Store
+__pycache__/

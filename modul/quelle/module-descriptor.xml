@@ -1,0 +1,783 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<module lastChangedTime="1797542055829" moduleType="EXTENDED" createTime="1797528209579" id="8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10" name="SF-Bridge" specVersion="5" vendor="maennchen1" version="1">
+    <description>SF-Bridge: meldet Systemwerte der Anlage an ein Empfangsskript fuer Zabbix. MIT-Lizenz. Kein Produkt der STARFACE GmbH.</description>
+    <descriptionURL>https://github.com/maennchen1/sf-bridge</descriptionURL>
+    <disabled>false</disabled>
+    <inputVars>
+        <variable id="cb66d97e-81a0-464f-aba7-002f4739a862" name="GUI_SCHLUESSEL" type="STRING" valueByReference="false" valueByReferenceAllowed="false" valueByValueAllowed="true" visible="true">
+            <accessRights>Read</accessRights>
+            <value></value>
+        </variable>
+        <variable id="723adb91-f18d-41e6-b2f1-19fdedd59a89" name="GUI_ZEITPLAN" type="TIMER_SETTINGS" valueByReference="false" valueByReferenceAllowed="false" valueByValueAllowed="true" visible="true">
+            <accessRights>Read</accessRights>
+            <value>033439ee-01bc-4eae-b2ed-0b035dfa97a5</value>
+        </variable>
+        <variable id="7340aa58-ee14-46ed-964d-86a565b81c40" name="GUI_URL" type="STRING" valueByReference="false" valueByReferenceAllowed="false" valueByValueAllowed="true" visible="true">
+            <accessRights>Read</accessRights>
+            <value></value>
+        </variable>
+    </inputVars>
+    <outputVars/>
+    <resources>
+        <timer multiplikator="1" period="Day" startTime="1767225600000" id="cd7d2152-c779-41a7-89fb-c484a6efca74"/>
+        <timer multiplikator="5" period="Minute" startTime="1767225600000" id="033439ee-01bc-4eae-b2ed-0b035dfa97a5"/>
+    </resources>
+    <children>
+        <function visibility="Private" createTime="1797528225940" id="2089475e-859e-484e-a9c0-34b732d454d0" name="melden" specVersion="0" vendor="" version="0">
+            <description></description>
+            <descriptionURL></descriptionURL>
+            <disabled>false</disabled>
+            <inputVars/>
+            <outputVars/>
+            <resources/>
+            <children>
+                <functionCall createTime="1797528281345" id="40a2f9c9-93ec-4023-8b96-043fc816a89c" name="Call --&gt; GetStarfaceVersion" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars/>
+                    <outputVars>
+                        <variable id="version" label="Version" name="version" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.entities" targetId="GetStarfaceVersion" targetName="GetStarfaceVersion" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797539346169" id="633f7f18-9c9b-4fe8-a154-76438969ddb0" name="Call --&gt; Execute" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="executeAs" label="Execute as" name="executeAs" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>Asterisk CLI Command</value>
+                        </variable>
+                        <variable id="command" label="Command" name="command" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>sip show registry</value>
+                        </variable>
+                        <variable id="bufferSize" label="Max output length" name="bufferSize" type="NUMBER" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>1024</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="output" label="Output" name="output" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="errorOutput" label="Error output" name="errorOutput" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="resultCode" label="Return code" name="resultCode" type="NUMBER" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.system" targetId="Execute4" targetName="Execute" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797540784304" id="919ca366-f329-4a3b-8413-648640add608" name="Call --&gt; WriteToFile" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="file" label="File" name="file" type="FILE_RESOURCE" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>/tmp/m1mon-reg.txt</value>
+                        </variable>
+                        <variable id="encoding" label="Encoding" name="encoding" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>UTF-8</value>
+                        </variable>
+                        <variable id="append" label="Append" name="append" type="BOOLEAN" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>false</value>
+                        </variable>
+                        <variable id="text" label="Text" name="text" type="STRING" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <guiHints>TextArea</guiHints>
+                            <value>_output</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="successful" label="" name="successful" type="BOOLEAN" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.io" targetId="WriteToFile" targetName="WriteToFile" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797539346169" id="48e8a78b-6705-4704-85c3-dd2ffc2e482c" name="Call --&gt; Execute" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="executeAs" label="Execute as" name="executeAs" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>Asterisk CLI Command</value>
+                        </variable>
+                        <variable id="command" label="Command" name="command" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>sip show peers</value>
+                        </variable>
+                        <variable id="bufferSize" label="Max output length" name="bufferSize" type="NUMBER" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>1024</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="output" label="Output" name="output" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="errorOutput" label="Error output" name="errorOutput" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="resultCode" label="Return code" name="resultCode" type="NUMBER" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.system" targetId="Execute4" targetName="Execute" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797540784304" id="739e3e05-3583-40a3-81d3-ccb194c93cba" name="Call --&gt; WriteToFile" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="file" label="File" name="file" type="FILE_RESOURCE" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>/tmp/m1mon-peers.txt</value>
+                        </variable>
+                        <variable id="encoding" label="Encoding" name="encoding" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>UTF-8</value>
+                        </variable>
+                        <variable id="append" label="Append" name="append" type="BOOLEAN" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>false</value>
+                        </variable>
+                        <variable id="text" label="Text" name="text" type="STRING" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <guiHints>TextArea</guiHints>
+                            <value>_output</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="successful" label="" name="successful" type="BOOLEAN" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.io" targetId="WriteToFile" targetName="WriteToFile" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797539346169" id="e3a53e15-fd63-4a25-869b-5c0e121d3775" name="Call --&gt; Execute" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="executeAs" label="Execute as" name="executeAs" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>Asterisk CLI Command</value>
+                        </variable>
+                        <variable id="command" label="Command" name="command" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>core show channels count</value>
+                        </variable>
+                        <variable id="bufferSize" label="Max output length" name="bufferSize" type="NUMBER" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>1024</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="output" label="Output" name="output" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="errorOutput" label="Error output" name="errorOutput" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="resultCode" label="Return code" name="resultCode" type="NUMBER" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.system" targetId="Execute4" targetName="Execute" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797540784304" id="f055164b-bba9-45e9-8469-f408377c1cf3" name="Call --&gt; WriteToFile" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="file" label="File" name="file" type="FILE_RESOURCE" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>/tmp/m1mon-chan.txt</value>
+                        </variable>
+                        <variable id="encoding" label="Encoding" name="encoding" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>UTF-8</value>
+                        </variable>
+                        <variable id="append" label="Append" name="append" type="BOOLEAN" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>false</value>
+                        </variable>
+                        <variable id="text" label="Text" name="text" type="STRING" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <guiHints>TextArea</guiHints>
+                            <value>_output</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="successful" label="" name="successful" type="BOOLEAN" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.io" targetId="WriteToFile" targetName="WriteToFile" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797539799367" id="b47953f5-174f-46fb-abcf-20207c41a980" name="Call --&gt; CheckLicense" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars/>
+                    <outputVars>
+                        <variable id="isValid" label="Valid" name="isValid" type="BOOLEAN" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.entities" targetId="CheckLicense" targetName="CheckLicense" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797540784304" id="f0a9e156-00fd-42e6-ad29-06b8b986f3ff" name="Call --&gt; WriteToFile" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="file" label="File" name="file" type="FILE_RESOURCE" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>/tmp/m1mon.sh</value>
+                        </variable>
+                        <variable id="encoding" label="Encoding" name="encoding" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>UTF-8</value>
+                        </variable>
+                        <variable id="append" label="Append" name="append" type="BOOLEAN" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>false</value>
+                        </variable>
+                        <variable id="text" label="Text" name="text" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <guiHints>TextArea</guiHints>
+                            <value>#!/bin/sh&#13;
+# SF-Bridge: Systemwerte als JSON-Felder, nur Zahlen&#13;
+d=/tmp/m1mon #&#13;
+up=$(cut -d. -f1 /proc/uptime) #&#13;
+dp=$(df -Pk / | awk 'NR==2{print $5+0}') #&#13;
+dfree=$(df -Pk / | awk 'NR==2{print int($4/1024)}') #&#13;
+mem=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo) #&#13;
+memt=$(awk '/^MemTotal:/{print int($2/1024)}' /proc/meminfo) #&#13;
+load=$(cut -d' ' -f1 /proc/loadavg) #&#13;
+kerne=$(grep -c ^processor /proc/cpuinfo) #&#13;
+c1=$(awk '/^cpu /{print $2+$3+$4+$5+$6+$7+$8, $5+$6}' /proc/stat) #&#13;
+sleep 1 #&#13;
+c2=$(awk '/^cpu /{print $2+$3+$4+$5+$6+$7+$8, $5+$6}' /proc/stat) #&#13;
+cpu=$(echo $c1 $c2 | awk '{t=$3-$1; i=$4-$2; if (t&gt;0) print int(100*(t-i)/t); else print 0}') #&#13;
+bk=$(stat -c %Y /var/log/starface/backup.log 2&gt;/dev/null) #&#13;
+ze() { e=$(echo | timeout 5 openssl s_client -connect 127.0.0.1:$1 2&gt;/dev/null | openssl x509 -noout -enddate 2&gt;/dev/null | cut -d= -f2); [ -n "$e" ] &amp;&amp; date -d "$e" +%s; } #&#13;
+zw=$(ze 50081) #&#13;
+zs=$(ze 5061) #&#13;
+lt=$(sed -n 's/^\([0-9]*\) SIP registrations.*/\1/p' $d-reg.txt 2&gt;/dev/null) #&#13;
+lr=$(grep -c ' Registered ' $d-reg.txt 2&gt;/dev/null) #&#13;
+pon=$(sed -n 's/.*Monitored: \([0-9]*\) online, \([0-9]*\) offline.*/\1/p' $d-peers.txt 2&gt;/dev/null | head -1) #&#13;
+poff=$(sed -n 's/.*Monitored: \([0-9]*\) online, \([0-9]*\) offline.*/\2/p' $d-peers.txt 2&gt;/dev/null | head -1) #&#13;
+ga=$(sed -n 's/^\([0-9]*\) active call.*/\1/p' $d-chan.txt 2&gt;/dev/null) #&#13;
+ka=$(sed -n 's/^\([0-9]*\) active channel.*/\1/p' $d-chan.txt 2&gt;/dev/null) #&#13;
+printf '"uptime_s":%s,"disk_pct":%s,"disk_free_mb":%s,"mem_avail_mb":%s,"mem_total_mb":%s,"load1":%s,"cpu_kerne":%s,"cpu_pct":%s,"backup_log_zeit":%s,"zert_web_ende":%s,"zert_sip_ende":%s,"leitungen_gesamt":%s,"leitungen_registriert":%s,"telefone_online":%s,"telefone_offline":%s,"gespraeche_aktiv":%s,"kanaele_aktiv":%s' "${up:-0}" "${dp:-0}" "${dfree:-0}" "${mem:-0}" "${memt:-0}" "${load:-0}" "${kerne:-0}" "${cpu:-0}" "${bk:-0}" "${zw:-0}" "${zs:-0}" "${lt:-0}" "${lr:-0}" "${pon:-0}" "${poff:-0}" "${ga:-0}" "${ka:-0}" #&#13;
+echo #</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="successful" label="" name="successful" type="BOOLEAN" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.io" targetId="WriteToFile" targetName="WriteToFile" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797539243171" id="7fa01d9d-6982-44d0-adf0-e73f7665551f" name="Call --&gt; Execute" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="executeAs" label="Execute as" name="executeAs" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>Shell Command</value>
+                        </variable>
+                        <variable id="command" label="Command" name="command" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>sh /tmp/m1mon.sh</value>
+                        </variable>
+                        <variable id="bufferSize" label="Max output length" name="bufferSize" type="NUMBER" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>20000</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="output" label="Output" name="output" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="errorOutput" label="Error output" name="errorOutput" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="resultCode" label="Return code" name="resultCode" type="NUMBER" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.system" targetId="Execute4" targetName="Execute" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797528312960" id="98d2acbc-8d75-4c68-861f-346212228178" name="Call --&gt; Append" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <multipleValueVariable id="strings" label="Strings" name="strings" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value></value>
+                            <values>
+                                <item>
+                                    <value>{"format":1,"version":"</value>
+                                    <byReference>false</byReference>
+                                </item>
+                                <item>
+                                    <value>_version</value>
+                                    <byReference>true</byReference>
+                                </item>
+                                <item>
+                                    <value>","key":"</value>
+                                    <byReference>false</byReference>
+                                </item>
+                                <item>
+                                    <value>cb66d97e-81a0-464f-aba7-002f4739a862</value>
+                                    <byReference>true</byReference>
+                                </item>
+                                <item>
+                                    <value>","werte":{"lizenz_gueltig":</value>
+                                    <byReference>false</byReference>
+                                </item>
+                                <item>
+                                    <value>_isValid</value>
+                                    <byReference>true</byReference>
+                                </item>
+                                <item>
+                                    <value>,</value>
+                                    <byReference>false</byReference>
+                                </item>
+                                <item>
+                                    <value>_output</value>
+                                    <byReference>true</byReference>
+                                </item>
+                                <item>
+                                    <value>}}</value>
+                                    <byReference>false</byReference>
+                                </item>
+                            </values>
+                        </multipleValueVariable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="result" label="Result" name="result" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.string" targetId="Append2" targetName="Append" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797528375731" id="c81e8650-cccf-4c01-a513-4db4fe4b9906" name="Call --&gt; CreateStringEntity" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="content" label="Content" name="content" type="STRING" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>_result</value>
+                        </variable>
+                        <variable id="mimeType" label="MIME type" name="mimeType" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>application/json</value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="stringEntity" label="Entity" name="stringEntity" type="HTTP_ENTITY" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.net.http" targetId="CreateStringEntity" targetName="CreateStringEntity" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797528393014" id="ab4caff9-965c-4fb4-b37f-b68da9f4e4a3" name="Call --&gt; HttpRequest" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="method" label="Method" name="method" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>POST</value>
+                        </variable>
+                        <variable id="url" label="URL" name="url" type="STRING" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>7340aa58-ee14-46ed-964d-86a565b81c40</value>
+                        </variable>
+                        <variable id="httpEntity" label="Data" name="httpEntity" type="HTTP_ENTITY" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value>_stringEntity</value>
+                        </variable>
+                        <variable id="userName" label="User name" name="userName" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="password" label="Password" name="password" type="STRING" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="httpHeaders" label="Headers" name="httpHeaders" type="MAP" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </inputVars>
+                    <outputVars>
+                        <variable id="responseStream" label="Response stream" name="responseStream" type="INPUT_STREAM" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="responseHeaders" label="" name="responseHeaders" type="MAP" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                        <variable id="httpStatusCode" label="Status code" name="httpStatusCode" type="NUMBER" valueByReference="true" valueByReferenceAllowed="true" valueByValueAllowed="false" visible="false">
+                            <description></description>
+                            <value></value>
+                        </variable>
+                    </outputVars>
+                    <resources/>
+                    <target targetDomainId="starface.net.http" targetId="HttpRequest" targetName="HttpRequest" targetVersion="0"/>
+                </functionCall>
+                <functionCall createTime="1797528579698" id="dce84807-7d5c-449b-ac2b-b4bd220f8520" name="Call --&gt; Log" specVersion="0" vendor="" version="0">
+                    <description></description>
+                    <descriptionURL></descriptionURL>
+                    <disabled>false</disabled>
+                    <inputVars>
+                        <variable id="logLevel" label="Log level" name="logLevel" type="STRING" valueByReference="false" valueByReferenceAllowed="false" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value>INFO</value>
+                        </variable>
+                        <multipleValueVariable id="messages" label="Message" name="messages" type="OBJECT" valueByReference="false" valueByReferenceAllowed="true" valueByValueAllowed="true" visible="false">
+                            <description></description>
+                            <value></value>
+                            <values>
+                                <item>
+                                    <value>SF-Bridge gemeldet, HTTP-Status: </value>
+                                    <byReference>false</byReference>
+                                </item>
+                                <item>
+                                    <value>_httpStatusCode</value>
+                                    <byReference>true</byReference>
+                                </item>
+                                <item>
+                                    <value>_isValid</value>
+                                    <byReference>true</byReference>
+                                </item>
+                                <item>
+                                    <value>_output</value>
+                                    <byReference>true</byReference>
+                                </item>
+                                <item>
+                                    <value>_errorOutput</value>
+                                    <byReference>true</byReference>
+                                </item>
+                            </values>
+                        </multipleValueVariable>
+                    </inputVars>
+                    <outputVars/>
+                    <resources/>
+                    <target targetDomainId="starface.system" targetId="Log2" targetName="Log" targetVersion="0"/>
+                </functionCall>
+            </children>
+        </function>
+    </children>
+    <createdWith>STARFACE 11.0.0.15</createdWith>
+    <defaultLocale>en</defaultLocale>
+    <editable>true</editable>
+    <entryPoints>
+        <lifeCycleEntryPoint id="7d131862-5e2a-49eb-9dc1-c5a4a28758a1" name="beimAktivieren">
+            <functionReference targetDomainId="8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
+            <stage>InstanceActivated</stage>
+        </lifeCycleEntryPoint>
+        <lifeCycleEntryPoint id="7721a0dd-d5b3-40b7-acdd-7c619b223756" name="beimSystemstart">
+            <functionReference targetDomainId="8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
+            <stage>SystemStarted</stage>
+        </lifeCycleEntryPoint>
+        <timerEntryPoint referencedTimer="cd7d2152-c779-41a7-89fb-c484a6efca74" referencedVariable="723adb91-f18d-41e6-b2f1-19fdedd59a89" id="ad8ec9cf-e697-4ca2-bdf3-8955b70cb16d" name="taeglich">
+            <functionReference targetDomainId="8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
+        </timerEntryPoint>
+    </entryPoints>
+    <inputGUITabs createTime="1797533402011" id="2d5328d4-2d3b-4ed0-a53c-cc03cffb9867" name="Einstellungen" specVersion="0" vendor="" version="0">
+        <description></description>
+        <descriptionURL></descriptionURL>
+        <disabled>false</disabled>
+        <resourceKeys>
+            <entries>
+                <key>en</key>
+                <value>Einstellungen</value>
+            </entries>
+            <entries>
+                <key>de</key>
+            </entries>
+            <entries>
+                <key>es</key>
+            </entries>
+            <entries>
+                <key>fr</key>
+            </entries>
+            <entries>
+                <key>nl</key>
+            </entries>
+            <entries>
+                <key>pl</key>
+            </entries>
+            <entries>
+                <key>sv</key>
+            </entries>
+            <key>inputguitab.name{2d5328d4-2d3b-4ed0-a53c-cc03cffb9867}</key>
+            <propertyName>NAME</propertyName>
+        </resourceKeys>
+        <GUIDescriptors>
+            <textInput maxLength="0" variableId="cb66d97e-81a0-464f-aba7-002f4739a862" createTime="1797533435158" id="ff88a399-e617-4c23-8d9a-2a9b4f57033b" name="Schluessel" specVersion="0" vendor="" version="0">
+                <description>Pflichtfeld: Schluessel dieser Anlage aus der config.php des Empfangsskripts (mindestens 32 Zeichen).</description>
+                <descriptionURL></descriptionURL>
+                <disabled>false</disabled>
+                <resourceKeys>
+                    <entries>
+                        <key>en</key>
+                        <value>Schluessel</value>
+                    </entries>
+                    <entries>
+                        <key>de</key>
+                    </entries>
+                    <entries>
+                        <key>es</key>
+                    </entries>
+                    <entries>
+                        <key>fr</key>
+                    </entries>
+                    <entries>
+                        <key>nl</key>
+                    </entries>
+                    <entries>
+                        <key>pl</key>
+                    </entries>
+                    <entries>
+                        <key>sv</key>
+                    </entries>
+                    <key>inputguitab.textinput.name{ff88a399-e617-4c23-8d9a-2a9b4f57033b}</key>
+                    <propertyName>NAME</propertyName>
+                </resourceKeys>
+                <resourceKeys>
+                    <entries>
+                        <key>en</key>
+                        <value>Pflichtfeld: Schluessel dieser Anlage aus der config.php des Empfangsskripts (mindestens 32 Zeichen).</value>
+                    </entries>
+                    <entries>
+                        <key>de</key>
+                    </entries>
+                    <entries>
+                        <key>es</key>
+                    </entries>
+                    <entries>
+                        <key>fr</key>
+                    </entries>
+                    <entries>
+                        <key>nl</key>
+                    </entries>
+                    <entries>
+                        <key>pl</key>
+                    </entries>
+                    <entries>
+                        <key>sv</key>
+                    </entries>
+                    <key>inputguitab.textinput.description{ff88a399-e617-4c23-8d9a-2a9b4f57033b}</key>
+                    <propertyName>DESCRIPTION</propertyName>
+                </resourceKeys>
+                <defaultValue></defaultValue>
+            </textInput>
+            <timerSettingsInput variableId="723adb91-f18d-41e6-b2f1-19fdedd59a89" createTime="1797533793739" id="1e011e05-cf77-4f58-bb01-9a9975c0cca2" name="Zeitplan" specVersion="0" vendor="" version="0">
+                <description>Wie oft die Anlage meldet. Standard alle 5 Minuten, passend zur Zabbix-Vorlage. Kuerzer als der Mindestabstand im Empfangsskript wird abgelehnt (429).</description>
+                <descriptionURL></descriptionURL>
+                <disabled>false</disabled>
+                <resourceKeys>
+                    <entries>
+                        <key>en</key>
+                        <value>Zeitplan</value>
+                    </entries>
+                    <entries>
+                        <key>de</key>
+                    </entries>
+                    <entries>
+                        <key>es</key>
+                    </entries>
+                    <entries>
+                        <key>fr</key>
+                    </entries>
+                    <entries>
+                        <key>nl</key>
+                    </entries>
+                    <entries>
+                        <key>pl</key>
+                    </entries>
+                    <entries>
+                        <key>sv</key>
+                    </entries>
+                    <key>inputguitab.timersettingsinput.name{1e011e05-cf77-4f58-bb01-9a9975c0cca2}</key>
+                    <propertyName>NAME</propertyName>
+                </resourceKeys>
+                <resourceKeys>
+                    <entries>
+                        <key>en</key>
+                        <value>Wie oft die Anlage meldet. Standard alle 5 Minuten, passend zur Zabbix-Vorlage. Kuerzer als der Mindestabstand im Empfangsskript wird abgelehnt (429).</value>
+                    </entries>
+                    <entries>
+                        <key>de</key>
+                    </entries>
+                    <entries>
+                        <key>es</key>
+                    </entries>
+                    <entries>
+                        <key>fr</key>
+                    </entries>
+                    <entries>
+                        <key>nl</key>
+                    </entries>
+                    <entries>
+                        <key>pl</key>
+                    </entries>
+                    <entries>
+                        <key>sv</key>
+                    </entries>
+                    <key>inputguitab.timersettingsinput.description{1e011e05-cf77-4f58-bb01-9a9975c0cca2}</key>
+                    <propertyName>DESCRIPTION</propertyName>
+                </resourceKeys>
+                <defaultValue></defaultValue>
+            </timerSettingsInput>
+            <textInput maxLength="0" variableId="7340aa58-ee14-46ed-964d-86a565b81c40" createTime="1797533809869" id="e38f3dcb-d2c3-418d-87d0-e4d05da7e187" name="URL" specVersion="0" vendor="" version="0">
+                <description>Pflichtfeld: Adresse des Empfangsskripts, z. B. https://ihr-server.de/sf-bridge.php</description>
+                <descriptionURL></descriptionURL>
+                <disabled>false</disabled>
+                <resourceKeys>
+                    <entries>
+                        <key>en</key>
+                        <value>URL</value>
+                    </entries>
+                    <entries>
+                        <key>de</key>
+                    </entries>
+                    <entries>
+                        <key>es</key>
+                    </entries>
+                    <entries>
+                        <key>fr</key>
+                    </entries>
+                    <entries>
+                        <key>nl</key>
+                    </entries>
+                    <entries>
+                        <key>pl</key>
+                    </entries>
+                    <entries>
+                        <key>sv</key>
+                    </entries>
+                    <key>inputguitab.textinput.name{e38f3dcb-d2c3-418d-87d0-e4d05da7e187}</key>
+                    <propertyName>NAME</propertyName>
+                </resourceKeys>
+                <resourceKeys>
+                    <entries>
+                        <key>en</key>
+                        <value>Pflichtfeld: Adresse des Empfangsskripts, z. B. https://ihr-server.de/sf-bridge.php</value>
+                    </entries>
+                    <entries>
+                        <key>de</key>
+                    </entries>
+                    <entries>
+                        <key>es</key>
+                    </entries>
+                    <entries>
+                        <key>fr</key>
+                    </entries>
+                    <entries>
+                        <key>nl</key>
+                    </entries>
+                    <entries>
+                        <key>pl</key>
+                    </entries>
+                    <entries>
+                        <key>sv</key>
+                    </entries>
+                    <key>inputguitab.textinput.description{e38f3dcb-d2c3-418d-87d0-e4d05da7e187}</key>
+                    <propertyName>DESCRIPTION</propertyName>
+                </resourceKeys>
+                <defaultValue></defaultValue>
+            </textInput>
+        </GUIDescriptors>
+    </inputGUITabs>
+    <noLicenseId>709f107082b7192532ac92179c8ae6c1fceefa74</noLicenseId>
+    <resourceKeys>
+        <entries>
+            <key>en</key>
+            <value>SF-Bridge</value>
+        </entries>
+        <entries>
+            <key>de</key>
+            <value></value>
+        </entries>
+        <entries>
+            <key>es</key>
+            <value></value>
+        </entries>
+        <entries>
+            <key>fr</key>
+            <value></value>
+        </entries>
+        <entries>
+            <key>nl</key>
+            <value></value>
+        </entries>
+        <entries>
+            <key>pl</key>
+            <value></value>
+        </entries>
+        <entries>
+            <key>sv</key>
+            <value></value>
+        </entries>
+        <key>module.name{8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10}</key>
+        <propertyName>NAME</propertyName>
+    </resourceKeys>
+    <shortDescription></shortDescription>
+    <writeHash>fac43f9996ba5b3c8bf4ed028d249b42a53585ff</writeHash>
+</module>
