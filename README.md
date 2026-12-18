@@ -136,7 +136,7 @@ Die Schwellen der Auslöser stehen als Makros in der Vorlage und lassen sich je 
 | `mem_avail_mb`, `mem_total_mb` | Arbeitsspeicher | unter 10 % frei für 15 Minuten |
 | `load1`, `cpu_kerne`, `cpu_pct` | Last und CPU | über 90 % für 15 Minuten |
 | `backup_log_zeit` | Backup-Protokoll zuletzt geschrieben | älter als 26 Stunden |
-| `zert_web_ende`, `zert_sip_ende` | Ablauf der Zertifikate (Web, SIP-TLS) | SIP unter 30 Tagen |
+| `zert_web_ende`, `zert_sip_ende` | Ablauf der Zertifikate (Web, SIP-TLS) | Web oder SIP unter 30 Tagen |
 | `leitungen_gesamt`, `leitungen_registriert` | Leitungen eingerichtet und angemeldet | weniger angemeldet als zuvor höchstens (hoch) |
 | `telefone_online`, `telefone_offline` | Telefone | mehr als 20 % offline für 30 Minuten |
 | `gespraeche_aktiv`, `kanaele_aktiv` | laufende Gespräche und Kanäle | – |

@@ -491,7 +491,7 @@ zabbix_export:
           description: 'Höchstalter des Backup-Protokolls'
         - macro: '{$SFBRIDGE.CERT.MIN}'
           value: '30d'
-          description: 'Mindestrestlaufzeit des SIP-Zertifikats'
+          description: 'Mindestrestlaufzeit der Zertifikate (Web und SIP)'
         - macro: '{$SFBRIDGE.PHONES.OFFLINE.MAX}'
           value: '20'
           description: 'Telefone offline in %, Warnung nach 30 Minuten'
@@ -561,6 +561,14 @@ zabbix_export:
       name: 'STARFACE: Backup-Protokoll älter als {$SFBRIDGE.BACKUP.MAX}'
       priority: 'WARNING'
       description: 'Gemessen wird nur, wann das Backup-Protokoll zuletzt geschrieben wurde, nicht ob die Sicherung gelang.'
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+    - uuid: '281ddf46e1f64d76bcd29abf5f9419e0'
+      expression: 'last(/SF-Bridge STARFACE/sfbridge.zert.web)>0 and last(/SF-Bridge STARFACE/sfbridge.zert.web)-now()<{$SFBRIDGE.CERT.MIN}'
+      name: 'STARFACE: Web-Zertifikat läuft in weniger als {$SFBRIDGE.CERT.MIN} ab'
+      priority: 'WARNING'
+      description: ''
       tags:
         - tag: 'scope'
           value: 'availability'
