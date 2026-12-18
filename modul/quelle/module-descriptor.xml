@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<module lastChangedTime="1797542055829" moduleType="EXTENDED" createTime="1797528209579" id="8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10" name="SF-Bridge" specVersion="5" vendor="maennchen1" version="1">
+<module lastChangedTime="1797542055829" moduleType="EXTENDED" createTime="1797528209579" id="630806d0-a5d6-4f1c-8f8e-966eff4ae8bf" name="SF-Bridge" specVersion="5" vendor="maennchen1" version="1">
     <description>SF-Bridge: meldet Systemwerte der Anlage an ein Empfangsskript fuer Zabbix. MIT-Lizenz. Kein Produkt der STARFACE GmbH.</description>
     <descriptionURL>https://github.com/maennchen1/sf-bridge</descriptionURL>
     <disabled>false</disabled>
@@ -527,15 +527,15 @@ echo #</value>
     <editable>true</editable>
     <entryPoints>
         <lifeCycleEntryPoint id="7d131862-5e2a-49eb-9dc1-c5a4a28758a1" name="beimAktivieren">
-            <functionReference targetDomainId="8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
+            <functionReference targetDomainId="630806d0-a5d6-4f1c-8f8e-966eff4ae8bf" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
             <stage>InstanceActivated</stage>
         </lifeCycleEntryPoint>
         <lifeCycleEntryPoint id="7721a0dd-d5b3-40b7-acdd-7c619b223756" name="beimSystemstart">
-            <functionReference targetDomainId="8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
+            <functionReference targetDomainId="630806d0-a5d6-4f1c-8f8e-966eff4ae8bf" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
             <stage>SystemStarted</stage>
         </lifeCycleEntryPoint>
         <timerEntryPoint referencedTimer="cd7d2152-c779-41a7-89fb-c484a6efca74" referencedVariable="723adb91-f18d-41e6-b2f1-19fdedd59a89" id="ad8ec9cf-e697-4ca2-bdf3-8955b70cb16d" name="taeglich">
-            <functionReference targetDomainId="8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
+            <functionReference targetDomainId="630806d0-a5d6-4f1c-8f8e-966eff4ae8bf" targetId="2089475e-859e-484e-a9c0-34b732d454d0" targetName="melden" targetVersion="0"/>
         </timerEntryPoint>
     </entryPoints>
     <inputGUITabs createTime="1797533402011" id="2d5328d4-2d3b-4ed0-a53c-cc03cffb9867" name="Einstellungen" specVersion="0" vendor="" version="0">
@@ -686,7 +686,7 @@ echo #</value>
                 <defaultValue></defaultValue>
             </timerSettingsInput>
             <textInput maxLength="0" variableId="7340aa58-ee14-46ed-964d-86a565b81c40" createTime="1797533809869" id="e38f3dcb-d2c3-418d-87d0-e4d05da7e187" name="URL" specVersion="0" vendor="" version="0">
-                <description>Pflichtfeld: Adresse des Empfangsskripts, z. B. https://ihr-server.de/sf-bridge.php</description>
+                <description>Pflichtfeld: Adresse des Empfangsskripts, z. B. https://ihr-server.de/relay/sf-bridge.php</description>
                 <descriptionURL></descriptionURL>
                 <disabled>false</disabled>
                 <resourceKeys>
@@ -718,7 +718,7 @@ echo #</value>
                 <resourceKeys>
                     <entries>
                         <key>en</key>
-                        <value>Pflichtfeld: Adresse des Empfangsskripts, z. B. https://ihr-server.de/sf-bridge.php</value>
+                        <value>Pflichtfeld: Adresse des Empfangsskripts, z. B. https://ihr-server.de/relay/sf-bridge.php</value>
                     </entries>
                     <entries>
                         <key>de</key>
@@ -745,7 +745,7 @@ echo #</value>
             </textInput>
         </GUIDescriptors>
     </inputGUITabs>
-    <noLicenseId>709f107082b7192532ac92179c8ae6c1fceefa74</noLicenseId>
+    <noLicenseId>1264ac56ba57a961a368518d26561f814b19a4b5</noLicenseId>
     <resourceKeys>
         <entries>
             <key>en</key>
@@ -775,9 +775,9 @@ echo #</value>
             <key>sv</key>
             <value></value>
         </entries>
-        <key>module.name{8f3b6a52-1c0e-4d7a-9b2f-5e6d4c3a2b10}</key>
+        <key>module.name{630806d0-a5d6-4f1c-8f8e-966eff4ae8bf}</key>
         <propertyName>NAME</propertyName>
     </resourceKeys>
     <shortDescription></shortDescription>
-    <writeHash>fac43f9996ba5b3c8bf4ed028d249b42a53585ff</writeHash>
+    <writeHash>7a687b60649a7563436ddab7b2066a4b6c1f8de7</writeHash>
 </module>
