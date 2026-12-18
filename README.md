@@ -22,8 +22,9 @@ REST-Benutzer, für den eine Lizenz anfällt.
 
 ![Einstellungen des Moduls auf der STARFACE](doc/bilder/starface-modul-einstellungen.png)
 
-Weitere Bilder: [Arbeitsspeicher](doc/bilder/zabbix-arbeitsspeicher.png). Aufgenommen an einer STARFACE 11
-mit der Vorlage dieses Projekts.
+Weitere Bilder: [Arbeitsspeicher](doc/bilder/zabbix-arbeitsspeicher.png). Aufgenommen an unserer
+STARFACE 11. Die Werte sind dieselben, die Zabbix-Vorlage dort ist unsere hausinterne Vorgängerin; daher die
+anderen Namen in der Legende.
 
 ## Voraussetzungen
 
