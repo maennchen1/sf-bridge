@@ -16,6 +16,34 @@ Gedacht für STARFACE-Partner und Administratoren, die mehrere Anlagen betreuen.
 Verbindung selbst nach außen auf. Deshalb braucht es keine Portfreigabe, kein VPN und keinen
 REST-Benutzer, für den eine Lizenz anfällt.
 
+![Telefone online und offline in Zabbix](doc/bilder/zabbix-telefone.png)
+
+![CPU-Auslastung und Last in Zabbix](doc/bilder/zabbix-cpu-last.png)
+
+![Einstellungen des Moduls auf der STARFACE](doc/bilder/starface-modul-einstellungen.png)
+
+Weitere Bilder: [Arbeitsspeicher](doc/bilder/zabbix-arbeitsspeicher.png). Aufgenommen an einer STARFACE 11
+mit der Vorlage dieses Projekts.
+
+## Voraussetzungen
+
+| | Mindestens | Getestet mit |
+|---|---|---|
+| STARFACE | 11.0 (ältere nicht geprüft) | 11.0.0.15 (VM Edition) |
+| PHP (Empfangsskript) | 8.1 | 8.1 (Syntax), 8.5 (Tests) |
+| Webserver | jeder mit PHP und HTTPS, z. B. Apache, nginx | eingebauter PHP-Server (`php -S`) |
+| Zabbix (Server und Oberfläche) | 7.0 | 7.4 (Importprüfung) |
+
+Außerdem nötig:
+
+- **Anlage:** Admin-Zugang zum Import des Moduls. Die Anlage muss den Webserver per HTTPS erreichen,
+  also ausgehend auf Port 443. Ein Zugang von außen zur Anlage ist nicht nötig, ebenso kein
+  REST-Benutzer und keine zusätzliche Benutzerlizenz.
+- **Webserver:** Schreibrecht für PHP im Datenordner. Es braucht keine Datenbank und keine
+  PHP-Erweiterung außer den mitgelieferten.
+- **Zabbix:** Der Zabbix-Server oder sein Proxy muss das Empfangsskript per HTTPS erreichen. Auf dem
+  Host läuft kein Agent; alle Werte kommen über ein Item vom Typ „HTTP-Agent“.
+
 ## Inhalt
 
 | Ordner | Was |
