@@ -140,16 +140,19 @@ Die Schwellen der Auslöser stehen als Makros in der Vorlage und lassen sich je 
 | `leitungen_gesamt`, `leitungen_registriert` | Leitungen eingerichtet und angemeldet | weniger angemeldet als zuvor höchstens (hoch) |
 | `telefone_online`, `telefone_offline` | Telefone | mehr als 20 % offline für 30 Minuten |
 | `gespraeche_aktiv`, `kanaele_aktiv` | laufende Gespräche und Kanäle | – |
+| `module_library`, `module_konfigurationen` | installierte Module und angelegte Modul-Konfigurationen (ab Modulversion 2) | Zahl der Module geändert (hoch) |
 
 Dazu kommt ein Alarm, wenn die Anlage länger als 15 Minuten nicht gemeldet hat.
 
-Zwei Werte haben Grenzen:
+Drei Werte haben Grenzen:
 
 - **Leitungen:** Verglichen wird mit dem Höchststand der letzten 24 Stunden, nicht mit der Zahl
   eingerichteter Leitungen. Eine Leitung wie STARFACE Connect ist fast nie angemeldet und würde sonst
   ständig Alarm auslösen.
 - **Backup:** Gemessen wird, wann das Backup-Protokoll zuletzt geschrieben wurde, nicht ob die Sicherung
   gelang.
+- **Module:** Gemeldet wird nur die Zahl. Wird ein Modul gegen ein anderes getauscht, bleibt sie gleich, und es
+  gibt keinen Alarm.
 
 Die Zahl der Benutzer meldet das Modul nicht. Dafür bräuchte es Zugangsdaten zur Anlage.
 

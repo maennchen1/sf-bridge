@@ -466,6 +466,48 @@ zabbix_export:
           tags:
             - tag: 'component'
               value: 'starface'
+        - uuid: '43ab35d7336a441eb4cf4c86f7dbbd29'
+          name: 'Module in der Library'
+          type: 'DEPENDENT'
+          key: 'sfbridge.module.library'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: 'Zahl der installierten Module. Ab Modulversion 2.'
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.module_library'
+              error_handler: 'DISCARD_VALUE'
+            - type: 'DISCARD_UNCHANGED_HEARTBEAT'
+              parameters:
+                - '1d'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
+        - uuid: '24e50ca68abc4e1e8c2e935e55b67e35'
+          name: 'Modul-Konfigurationen'
+          type: 'DEPENDENT'
+          key: 'sfbridge.module.konfig'
+          delay: '0'
+          history: '31d'
+          value_type: 'UNSIGNED'
+          description: 'Zahl der angelegten Modul-Konfigurationen, aktiv oder nicht. Ab Modulversion 2.'
+          preprocessing:
+            - type: 'JSONPATH'
+              parameters:
+                - '$.werte.module_konfigurationen'
+              error_handler: 'DISCARD_VALUE'
+            - type: 'DISCARD_UNCHANGED_HEARTBEAT'
+              parameters:
+                - '1d'
+          master_item:
+            key: 'sfbridge.raw'
+          tags:
+            - tag: 'component'
+              value: 'starface'
       macros:
         - macro: '{$SFBRIDGE.URL}'
           value: 'https://ihr-server.de/relay/sf-bridge.php'
@@ -617,6 +659,15 @@ zabbix_export:
       name: 'STARFACE: neue Version {ITEM.LASTVALUE1}'
       priority: 'INFO'
       description: 'Die Anlage meldet eine andere Version als zuvor.'
+      tags:
+        - tag: 'scope'
+          value: 'availability'
+      manual_close: 'YES'
+    - uuid: '8efcf14ffee9431385dd3eabe2ed972f'
+      expression: 'count(/SF-Bridge STARFACE/sfbridge.module.library,#2)=2 and last(/SF-Bridge STARFACE/sfbridge.module.library,#1)<>last(/SF-Bridge STARFACE/sfbridge.module.library,#2)'
+      name: 'STARFACE: Zahl der Module geändert, jetzt {ITEM.LASTVALUE1}'
+      priority: 'HIGH'
+      description: 'In der Modul-Library kam ein Modul dazu oder fiel weg. War das nicht beabsichtigt, die Library sofort prüfen: Über fremde Module lässt sich eine Anlage übernehmen. Schließt sich nach spätestens einem Tag.'
       tags:
         - tag: 'scope'
           value: 'availability'

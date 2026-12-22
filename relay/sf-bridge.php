@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-const SFB_VERSION = '1.0.0';
+const SFB_VERSION = '1.1.0';
 const SFB_MAX_BYTES = 2048;
 
 // Erlaubte Messwerte: Name => Typ. Unbekannte Felder werden verworfen.
@@ -34,6 +34,8 @@ const SFB_FELDER = [
 	'telefone_offline' => 'int',
 	'gespraeche_aktiv' => 'int',
 	'kanaele_aktiv' => 'int',
+	'module_library' => 'int',
+	'module_konfigurationen' => 'int',
 ];
 
 function sfb_antwort(int $status, array $daten): never

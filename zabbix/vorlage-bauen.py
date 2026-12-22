@@ -116,6 +116,12 @@ ITEMS = [
 	},
 	wert('sfbridge.gespraeche', 'Gespräche aktiv', '$.werte.gespraeche_aktiv'),
 	wert('sfbridge.kanaele', 'Kanäle aktiv', '$.werte.kanaele_aktiv'),
+	wert('sfbridge.module.library', 'Module in der Library', '$.werte.module_library',
+		vorverarbeitung=[{'type': 'DISCARD_UNCHANGED_HEARTBEAT', 'parameters': ['1d']}],
+		beschreibung='Zahl der installierten Module. Ab Modulversion 2.'),
+	wert('sfbridge.module.konfig', 'Modul-Konfigurationen', '$.werte.module_konfigurationen',
+		vorverarbeitung=[{'type': 'DISCARD_UNCHANGED_HEARTBEAT', 'parameters': ['1d']}],
+		beschreibung='Zahl der angelegten Modul-Konfigurationen, aktiv oder nicht. Ab Modulversion 2.'),
 ]
 
 for i in ITEMS:
@@ -177,6 +183,10 @@ TRIGGERS += [
 	ausloeser('STARFACE: neue Version {ITEM.LASTVALUE1}',
 		f'count({k("sfbridge.version")},#2)=2 and last({k("sfbridge.version")},#1)<>last({k("sfbridge.version")},#2)', 'INFO',
 		'Die Anlage meldet eine andere Version als zuvor.', manuell=True),
+	ausloeser('STARFACE: Zahl der Module geändert, jetzt {ITEM.LASTVALUE1}',
+		f'count({k("sfbridge.module.library")},#2)=2 and last({k("sfbridge.module.library")},#1)<>last({k("sfbridge.module.library")},#2)', 'HIGH',
+		'In der Modul-Library kam ein Modul dazu oder fiel weg. War das nicht beabsichtigt, die Library sofort prüfen: '
+		'Über fremde Module lässt sich eine Anlage übernehmen. Schließt sich nach spätestens einem Tag.', manuell=True),
 ]
 
 

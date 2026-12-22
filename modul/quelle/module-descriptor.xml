@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<module lastChangedTime="1797542055829" moduleType="EXTENDED" createTime="1797528209579" id="630806d0-a5d6-4f1c-8f8e-966eff4ae8bf" name="SF-Bridge" specVersion="5" vendor="maennchen1" version="1">
+<module lastChangedTime="1797542055829" moduleType="EXTENDED" createTime="1797528209579" id="630806d0-a5d6-4f1c-8f8e-966eff4ae8bf" name="SF-Bridge" specVersion="5" vendor="maennchen1" version="2">
     <description>SF-Bridge: meldet Systemwerte der Anlage an ein Empfangsskript fuer Zabbix. MIT-Lizenz. Kein Produkt der STARFACE GmbH.</description>
     <descriptionURL>https://github.com/maennchen1/sf-bridge</descriptionURL>
     <disabled>false</disabled>
@@ -305,6 +305,10 @@ poff=$(sed -n 's/.*Monitored: \([0-9]*\) online, \([0-9]*\) offline.*/\2/p' $d-p
 ga=$(sed -n 's/^\([0-9]*\) active call.*/\1/p' $d-chan.txt 2&gt;/dev/null) #&#13;
 ka=$(sed -n 's/^\([0-9]*\) active channel.*/\1/p' $d-chan.txt 2&gt;/dev/null) #&#13;
 printf '"uptime_s":%s,"disk_pct":%s,"disk_free_mb":%s,"mem_avail_mb":%s,"mem_total_mb":%s,"load1":%s,"cpu_kerne":%s,"cpu_pct":%s,"backup_log_zeit":%s,"zert_web_ende":%s,"zert_sip_ende":%s,"leitungen_gesamt":%s,"leitungen_registriert":%s,"telefone_online":%s,"telefone_offline":%s,"gespraeche_aktiv":%s,"kanaele_aktiv":%s' "${up:-0}" "${dp:-0}" "${dfree:-0}" "${mem:-0}" "${memt:-0}" "${load:-0}" "${kerne:-0}" "${cpu:-0}" "${bk:-0}" "${zw:-0}" "${zs:-0}" "${lt:-0}" "${lr:-0}" "${pon:-0}" "${poff:-0}" "${ga:-0}" "${ka:-0}" #&#13;
+m=/var/starface/module #
+zaehl() { [ -r "$m/$1/repo" ] &amp;&amp; printf ',"%s":%s' "$3" "$(ls -d "$m/$1"/repo/*/"$2" 2&gt;/dev/null | wc -l)"; } #
+zaehl modules module-descriptor.xml module_library #
+zaehl instances instance-config.xml module_konfigurationen #
 echo #</value>
                         </variable>
                     </inputVars>
